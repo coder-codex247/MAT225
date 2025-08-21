@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAT 225 Numerical Analysis Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            transform: translateY(50px);
+            opacity: 0;
+            animation: slideIn 0.8s ease forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-conic-gradient(from 0deg, transparent 0deg 15deg, rgba(255,255,255,0.1) 15deg 30deg);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 1.5rem;
+            background: rgba(116, 75, 162, 0.1);
+            border-bottom: 1px solid rgba(116, 75, 162, 0.2);
+        }
+
+        .stat {
+            text-align: center;
+            transform: scale(0);
+            animation: pop 0.6s ease forwards;
+        }
+
+        .stat:nth-child(2) { animation-delay: 0.1s; }
+        .stat:nth-child(3) { animation-delay: 0.2s; }
+        .stat:nth-child(4) { animation-delay: 0.3s; }
+
+        @keyframes pop {
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        .quiz-content {
+            padding: 2rem;
+            min-height: 400px;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            transform: translateX(100px);
+            opacity: 0;
+            animation: slideInLeft 0.6s ease forwards;
+        }
+
+        @keyframes slideInLeft {
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+
+        .options {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .option {
+            padding: 1rem 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .option.correct {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .option.incorrect {
+            border-color: #f44336;
+            background: linear-gradient(135deg, #f44336, #da190b);
+            color: white;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            color: #2d3436;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(253, 203, 110, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+            border-radius: 3px;
+        }
+
+        .feedback {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-weight: bold;
+            text-align: center;
+            transform: scale(0);
+            animation: feedbackPop 0.5s ease forwards;
+        }
+
+        @keyframes feedbackPop {
+            0% { transform: scale(0) rotate(-10deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .feedback.incorrect {
+            background: linear-gradient(135deg, #f44336, #da190b);
+            color: white;
+        }
+
+        .final-score {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, #667eea, #764ba2, #667eea);
+            animation: rotate 3s linear infinite;
+        }
+
+        .score-content {
+            position: relative;
+            z-index: 1;
+            background: white;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .quiz-content {
+                padding: 1rem;
+            }
+
+            .question-card {
+                padding: 1.5rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .stats {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>MAT 225 Quiz</h1>
+            <p>Numerical Analysis Test</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="currentQ">1</div>
+                <div class="stat-label">Question</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="correctCount">0</div>
+                <div class="stat-label">Correct</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="incorrectCount">0</div>
+                <div class="stat-label">Incorrect</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="accuracy">0%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+        </div>
+
+        <div class="quiz-content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="question-card" id="questionCard">
+                <!-- Questions will be loaded here -->
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-secondary" id="newQuizBtn" onclick="startNewQuiz()">New Quiz</button>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+          const questions = [
+            {
+                question: "Which of the following methods involves repeated substitution to find a fixed point of a function?",
+                options: ["Bisection method", "Newton's method", "Fixed point iteration", "Secant method"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following is a disadvantage of the bisection method compared to other root-finding methods?",
+                options: ["It converges faster than other methods", "It is only applicable to continuous functions", "It requires knowledge of the first derivative of the function", "It is less accurate than other methods"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following methods can find multiple roots of a function?",
+                options: ["Bisection method", "Newton's method", "Fixed point iteration", "Secant method"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following is a condition for convergence of the bisection method?",
+                options: ["The function must be continuous", "The function must be differentiable", "The function must have a unique root", "The function must be monotonically increasing or decreasing"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following methods uses the secant line between two points to approximate the root of a function?",
+                options: ["Bisection method", "Newton's method", "Fixed point iteration", "Secant method"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following is an advantage of Newton's method compared to the bisection method?",
+                options: ["It converges faster than the bisection method", "It is applicable to a wider range of functions", "It requires fewer function evaluations than the bisection method", "It is more accurate than the bisection method"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following methods can find complex roots of a function?",
+                options: ["Bisection method", "Newton's method", "Fixed point iteration", "None of the above"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following is an example of an initial guess for Newton's method that can lead to convergence failure?",
+                options: ["A guess that is close to the root", "A guess that is too far from the root", "A guess that is exactly at the root", "A guess that is negative"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following methods can find roots of a function in an interval that contains multiple roots?",
+                options: ["Bisection method", "Newton's method", "Fixed point iteration", "Secant method"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following is a limitation of the secant method compared to Newton's method?",
+                options: ["It requires knowledge of the first derivative of the function", "It may converge to a non-root value", "It converges slower than Newton's method", "It is less accurate than Newton's method"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following methods is also known as the method of false position?",
+                options: ["Bisection method", "Newton's method", "Fixed point iteration", "Secant method"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following methods can be used to solve a system of nonlinear equations?",
+                options: ["Bisection method", "Newton's method", "Fixed point iteration", "Gauss-Seidel method"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following is an iterative algorithm for approximating the solution of a system of linear equations?",
+                options: ["Gaussian elimination", "LU decomposition", "Jacobi method", "Cholesky decomposition"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following is a numerical method for solving ordinary differential equations by expressing the solution as a power series?",
+                options: ["Runge-Kutta method", "Finite difference method", "Finite element method", "Taylor series method"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following is an example of an interpolation method?",
+                options: ["Trapezoidal rule", "Simpson's rule", "Runge-Kutta method", "Lagrange interpolation"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following is a method for solving a system of nonlinear equations by iteratively improving an initial guess?",
+                options: ["Bisection method", "Newton's method", "Gauss-Seidel method", "False position method"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following methods is used to estimate the integral of a function by approximating it with a polynomial of degree n?",
+                options: ["Trapezoidal rule", "Simpson's rule", "Gaussian quadrature", "Euler's method"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following is an example of a numerical method for solving a partial differential equation?",
+                options: ["Gaussian elimination", "Jacobi method", "Monte Carlo method", "Finite difference method"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following is an example of a linear equation?",
+                options: ["y = x^2", "y = 3x - 1", "y = e^x", "y = sin(x)"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following is not a type of interpolation method?",
+                options: ["Lagrange interpolation", "Newton interpolation", "Hermite interpolation", "Simpson's rule"],
+                correct: "D"
+            },
+            {
+                question: "What is the order of the Runge-Kutta method that uses four evaluations of the function per step?",
+                options: ["First order", "Second order", "Third order", "Fourth order"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following is not a method for solving ordinary differential equations?",
+                options: ["Euler's method", "Runge-Kutta method", "Simpson's rule", "Adams-Bashforth method"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following methods is used to find the eigenvalues and eigenvectors of a matrix?",
+                options: ["Gaussian elimination", "LU decomposition", "Power method", "Householder transformation"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following is not a type of error in numerical analysis?",
+                options: ["Roundoff error", "Truncation error", "Absolute error", "Relative error"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following is a type of numerical integration method?",
+                options: ["Trapezoidal rule", "Midpoint rule", "Simpson's rule", "All of the above"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following methods is used to find the root of an equation by repeatedly dividing the interval in half?",
+                options: ["Bisection method", "Newton's method", "Secant method", "False position method"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following methods is used to find the root of an equation by using a linear approximation to the function at each iteration?",
+                options: ["Bisection method", "Newton's method", "Secant method", "False position method"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following methods is used to find the root of an equation by using two initial guesses?",
+                options: ["Bisection method", "Newton's method", "Secant method", "False position method"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following methods is used to find the root of an equation by using a linear interpolation to estimate the root?",
+                options: ["Bisection method", "Newton's method", "Secant method", "False position method"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following methods is used to find the minimum or maximum of a function?",
+                options: ["Bisection method", "Newton's method", "Golden section search", "Brent's method"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following methods is used to approximate the value of a function at a point by using a polynomial of degree n?",
+                options: ["Interpolation", "Differentiation", "Integration", "Optimization"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following methods is used to approximate the derivative of a function at a point by using a polynomial of degree n?",
+                options: ["Interpolation", "Differentiation", "Integration", "Optimization"],
+                correct: "B"
+            },
+            {
+                question: "What is the order of the Runge-Kutta method that is commonly used for solving ordinary differential equations numerically?",
+                options: ["First order", "Second order", "Third order", "Fourth order"],
+                correct: "D"
+            },
+            {
+                question: "What is the method that is used to solve a system of linear equations by iteratively improving an initial guess until convergence?",
+                options: ["Jacobi method", "Gauss-Seidel method", "SOR method", "LU decomposition"],
+                correct: "B"
+            },
+            {
+                question: "Which method is used to approximate the value of a definite integral by dividing the interval of integration into subintervals and using a polynomial to approximate the integrand on each subinterval?",
+                options: ["Trapezoidal rule", "Simpson's rule", "Gaussian quadrature", "Romberg integration"],
+                correct: "B"
+            },
+            {
+                question: "Which method is used to find the root of an equation by dividing the interval of the function into subintervals and repeatedly selecting the subinterval that contains a root?",
+                options: ["Bisection method", "Newton's method", "Secant method", "False position method"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following methods is used to find the eigenvalues and eigenvectors of a matrix?",
+                options: ["QR decomposition", "Singular value decomposition", "LU decomposition", "Cholesky decomposition"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following is a technique that is used to approximate the derivative of a function by using finite differences?",
+                options: ["Forward difference", "Backward difference", "Central difference", "All of the above"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following methods is used to solve a system of linear equations by factorizing the coefficient matrix into a lower triangular matrix and an upper triangular matrix?",
+                options: ["Gaussian elimination", "LU decomposition", "Cholesky decomposition", "QR decomposition"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following methods is used to find the root of an equation by interpolating the function with a polynomial and selecting the root of the polynomial as an approximation of the root of the function?",
+                options: ["Lagrange interpolation", "Newton interpolation", "Hermite interpolation", "None of the above"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following methods is used to find the eigenvalues and eigenvectors of a symmetric matrix?",
+                options: ["Power method", "QR algorithm", "Lanczos method", "All of the above"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following methods is used to solve a system of linear equations by iteratively improving an initial guess using a relaxation parameter?",
+                options: ["Jacobi method", "Gauss-Seidel method", "SOR method", "LU decomposition"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following is a technique that is used to approximate the second derivative of a function by using finite differences?",
+                options: ["Forward difference", "Backward difference", "Central difference", "All of the above"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following methods is used to find the root of an equation by using a linear approximation to the function at each iteration?",
+                options: ["Bisection method", "Newton's method", "Secant method", "False position method"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following methods is used to solve a system of linear equations by iteratively improving an initial guess using the eigenvectors of the coefficient matrix?",
+                options: ["Power method", "QR algorithm", "Lanczos method", "GMRES method"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following is NOT a root-finding method?",
+                options: ["Bisection method", "Newton's method", "Gaussian elimination method", "Secant method"],
+                correct: "C"
+            },
+            {
+                question: "Which method requires the function to change sign over the interval?",
+                options: ["Bisection method", "Newton's method", "False position method", "Secant method"],
+                correct: "A"
+            },
+            {
+                question: "Which method uses a linear approximation of the function at each iteration?",
+                options: ["Bisection method", "Newton's method", "False position method", "Secant method"],
+                correct: "B"
+            },
+            {
+                question: "Which method uses two initial guesses to approximate the root?",
+                options: ["Bisection method", "Newton's method", "False position method", "Secant method"],
+                correct: "D"
+            },
+            {
+                question: "Which method is based on the intermediate value theorem?",
+                options: ["Bisection method", "Newton's method", "False position method", "Secant method"],
+                correct: "A"
+            },
+            {
+                question: "Which method is not guaranteed to converge to a root?",
+                options: ["Bisection method", "Newton's method", "False position method", "Secant method"],
+                correct: "D"
+            },
+            {
+                question: "Which method uses a bracketing interval to find the root?",
+                options: ["Bisection method", "Newton's method", "False position method", "Secant method"],
+                correct: "A"
+            },
+            {
+                question: "Which method can be used to find multiple roots?",
+                options: ["Bisection method", "Newton's method", "False position method", "Secant method"],
+                correct: "B"
+            },
+            {
+                question: "Which method is based on a weighted average of the function at two points?",
+                options: ["Bisection method", "Newton's method", "False position method", "Secant method"],
+                correct: "C"
+            },
+            {
+                question: "Which method is also known as the Regular falsi method?",
+                options: ["Bisection method", "Newton's method", "False position method", "Secant method"],
+                correct: "C"
+            },
+            {
+                question: "Which method can be used to find complex roots?",
+                options: ["Bisection method", "Newton's method", "False position method", "None of the above"],
+                correct: "D"
+            },
+            {
+                question: "Which method is based on successive approximations to the root?",
+                options: ["Newton's method", "Gaussian elimination method", "LU decomposition method", "QR decomposition method"],
+                correct: "A"
+            },
+            {
+                question: "Which method is used to find the root of the equation f(x) = x^3 - 2x - 5 within an error tolerance of 0.001, starting with the interval [2, 3]?",
+                options: ["Bisection method", "Newton's method", "Secant method", "False position method"],
+                correct: "A"
+            },
+            {
+                question: "Using the Newton-Raphson method, find the root of the equation f(x) = x^3 - 2x - 5 starting with the initial guess X₀ = 3, correct to two decimal places.",
+                options: ["2.53", "2.72", "2.88", "3.03"],
+                correct: "B"
+            },
+            {
+                question: "Using the secant method, find the root of the equation f(x) = x^3 - 2x - 5 starting with the initial guesses X₀ = 2 and X₁ = 3, correct to three decimal places.",
+                options: ["2.631", "2.739", "2.892", "3.017"],
+                correct: "C"
+            },
+            {
+                question: "Use the fixed-point iteration method to find the root of the equation x^3 + 4x^2 - 10 = 0, starting with the initial guess X₀ = 1.5. What is the value of X₁ correct to two decimal places?",
+                options: ["1.43", "1.51", "1.61", "1.72"],
+                correct: "B"
+            },
+            {
+                question: "What is the approximate value of the root of the equation f(x) = x^3 - x^2 + 2x - 1 using the bisection method with an error tolerance of 0.01? Starting with the interval [0, 1].",
+                options: ["0.62", "0.71", "0.80", "0.93"],
+                correct: "A"
+            },
+            {
+                question: "Using the Newton-Raphson method, find the root of the equation f(x) = x^2 - 5 within an error tolerance of 0.001, starting with the initial guess X₀ = 3.",
+                options: ["2.236", "2.2361", "2.23606", "2.236068"],
+                correct: "D"
+            },
+            {
+                question: "Using the Secant method, find the root of the equation f(x) = x^3 + 4x^2 - 10 within an error tolerance of 0.001, starting with the initial guesses X₀ = 1 and X₁ = 2.",
+                options: ["1.36", "1.37", "1.38", "1.39"],
+                correct: "B"
+            },
+            {
+                question: "Using the False Position method, find the root of the equation f(x) = x^3 - x - 1 within an error tolerance of 0.01, starting with the interval [1, 2].",
+                options: ["1.32", "1.33", "1.34", "1.35"],
+                correct: "C"
+            },
+            {
+                question: "The true value of a quantity is 20, and an approximation of the value is 22. What is the absolute error of the approximation?",
+                options: ["2", "-2", "0.1", "-0.1"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following is not a source of error in numerical analysis?",
+                options: ["Roundoff error", "Truncation error", "Data error", "Precision error"],
+                correct: "D"
+            },
+            {
+                question: "What is the absolute error of the approximation 3.1416 for the value of pi, where the true value of pi is 3.14159265?",
+                options: ["0.00000735", "0.00002385", "0.00003825", "0.00005535"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following statements is true regarding the order of convergence of an iterative method?",
+                options: ["The higher the order of convergence, the faster the convergence.", "The lower the order of convergence, the faster the convergence.", "The order of convergence has no effect on the speed of convergence.", "The order of convergence only affects the accuracy of the solution."],
+                correct: "A"
+            },
+            {
+                question: "Which of the following is not a way to measure the error of an approximation?",
+                options: ["Absolute error", "Relative error", "Mean error", "Root mean square error"],
+                correct: "C"
+            },
+            {
+                question: "The true value of a quantity is 10, and an approximation of the value is 12. What is the relative error of the approximation?",
+                options: ["0.16", "0.2", "0.8", "1.2"],
+                correct: "B"
+            },
+            {
+                question: "An experiment yields a measured value of 35 with a standard deviation of 0.5. What is the 95% confidence interval for the true value of the quantity?",
+                options: ["(34.5, 35.5)", "(34, 36)", "(33.5, 36.5)", "(33, 37)"],
+                correct: "A"
+            },
+            {
+                question: "An experiment yields a measured value of 45 with a standard deviation of 1.5. What is the minimum sample size required to estimate the true value with a 95% confidence level and an error tolerance of 0.5?",
+                options: ["14", "19", "23", "27"],
+                correct: "C"
+            },
+            {
+                question: "A numerical method gives an approximation with a truncation error of 0.001 and a rounding error of 0.01. What is the total error of the approximation?",
+                options: ["0.0001", "0.0011", "0.0101", "0.011"],
+                correct: "D"
+            },
+            {
+                question: "What is the forward difference approximation for the first derivative of a function f(x)?",
+                options: ["f(x + h) - f(x)", "f(x) - f(x - h)", "f(x + h) - f(x - h)", "f(x - 2h) - 2f(x - h) + f(x)"],
+                correct: "A"
+            },
+            {
+                question: "What is the central difference approximation for the first derivative of a function f(x)?",
+                options: ["f(x + h) - f(x)", "f(x) - f(x - h)", "f(x + h) - f(x - h)", "f(x - 2h) - 2f(x - h) + f(x)"],
+                correct: "C"
+            },
+            {
+                question: "What is the backward difference approximation for the first derivative of a function f(x)?",
+                options: ["f(x + h) - f(x)", "f(x) - f(x - h)", "f(x + h) - f(x - h)", "f(x - 2h) - 2f(x - h) + f(x)"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following is not a type of finite difference method?",
+                options: ["Forward difference method", "Central difference method", "Backward difference method", "Taylor series method"],
+                correct: "D"
+            },
+            {
+                question: "What is the order of accuracy of the central difference method for approximating the first derivative of a function f(x)?",
+                options: ["First order", "Second order", "Third order", "Fourth order"],
+                correct: "B"
+            },
+            {
+                question: "What is the order of accuracy of the forward difference approximation for the first derivative?",
+                options: ["O(h)", "O(h^2)", "O(h^3)", "O(h^4)"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following methods can be used to solve partial differential equations?",
+                options: ["Finite difference method", "Finite element method", "Finite volume method", "All of the above"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following statements is true about the central difference approximation for the second derivative?",
+                options: ["It is a first-order approximation.", "It is a second-order approximation.", "It is a third-order approximation.", "It is a fourth-order approximation."],
+                correct: "B"
+            },
+            {
+                question: "Which of the following methods is used to solve a boundary value problem using finite difference approximations?",
+                options: ["Shooting method", "Finite element method", "Finite difference method", "None of the above"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following statements is true about the backward difference approximation for the first derivative?",
+                options: ["It is a first-order approximation.", "It is a second-order approximation.", "It is a third-order approximation.", "It is a fourth-order approximation."],
+                correct: "A"
+            },
+            {
+                question: "Which of the following statements is true about the explicit finite difference method for solving partial differential equations?",
+                options: ["It is conditionally stable.", "It is unconditionally stable.", "It is always unstable.", "None of the above"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following statements is true about the finite difference method?",
+                options: ["It is a numerical method for approximating derivatives and integrals.", "It is a numerical method for solving differential equations.", "It is a numerical method for solving linear algebraic equations.", "It is a numerical method for finding roots of nonlinear equations."],
+                correct: "B"
+            },
+            {
+                question: "Which of the following is a linear operator?",
+                options: ["sin(x)", "cos(x)", "exp(x)", "d/dx"],
+                correct: "D"
+            },
+            {
+                question: "Which of the following is a differential operator?",
+                options: ["+", "−", "∂/∂x", "×"],
+                correct: "C"
+            },
+            {
+                question: "Which of the following is a self-adjoint operator?",
+                options: ["D^2", "D", "D^T", "D^-1"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following is not a linear operator?",
+                options: ["D^2", "sin(x)", "d/dx", "Integral operator"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following operators is used to represent a physical observable in quantum mechanics?",
+                options: ["Hermitian operator", "Nonlinear operator", "Singular operator", "Differential operator"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following statements is true about the Laplace operator?",
+                options: ["It is a differential operator.", "It is a linear operator.", "It is a second-order operator.", "All of the above."],
+                correct: "D"
+            },
+            {
+                question: "Which of the following operators is used to solve boundary value problems in partial differential equations?",
+                options: ["Differential operator", "Integral operator", "Eigenvalue operator", "Hermitian operator"],
+                correct: "A"
+            },
+            {
+                question: "Which of the following statements is true about the adjoint operator?",
+                options: ["It is the conjugate transpose of the original operator.", "It is the inverse of the original operator.", "It is the derivative of the original operator.", "It is the integral of the original operator."],
+                correct: "A"
+            },
+            {
+                question: "Which of the following is an example of a shift operator in finite difference?",
+                options: ["The forward difference operator", "The backward difference operator", "The central difference operator", "None of the above"],
+                correct: "A"
+            },
+            {
+                question: "What is the order of accuracy of the central difference operator for the first derivative?",
+                options: ["O(h)", "O(h^2)", "O(h^3)", "O(h^4)"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following is an example of a finite difference operator for the second derivative?",
+                options: ["The forward difference operator", "The backward difference operator", "The central difference operator", "None of the above"],
+                correct: "C"
+            },
+            {
+                question: "What is the order of accuracy of the forward difference operator for the second derivative?",
+                options: ["O(h)", "O(h^2)", "O(h^3)", "O(h^4)"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following statements is true about the shift operator?",
+                options: ["It is used to shift a function to the left or right.", "It is used to approximate the derivative of a function.", "It is used to approximate the integral of a function.", "None of the above."],
+                correct: "A"
+            },
+            {
+                question: "What is the order of accuracy of the backward difference operator for the first derivative?",
+                options: ["O(h)", "O(h^2)", "O(h^3)", "O(h^4)"],
+                correct: "B"
+            },
+            {
+                question: "Which of the following is an example of a shift operator in calculus?",
+                options: ["The derivative operator", "The integral operator", "Both A and B", "None of the above"],
+                correct: "C"
+            },
+            {
+                question: "What is the order of accuracy of the central difference operator for the second derivative?",
+                options: ["O(h)", "O(h^2)", "O(h^3)", "O(h^4)"],
+                correct: "B"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let totalQuestions = 0;
+        let selectedAnswer = null;
+        let isAnswered = false;
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            const questionCard = document.getElementById('questionCard');
+            
+            questionCard.style.transform = 'translateX(100px)';
+            questionCard.style.opacity = '0';
+            
+            setTimeout(() => {
+                questionCard.innerHTML = `
+                    <div class="question-number">Question ${totalQuestions + 1}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option" onclick="selectAnswer('${String.fromCharCode(65 + index)}', this)">
+                                ${String.fromCharCode(65 + index)}. ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                questionCard.style.transform = 'translateX(0)';
+                questionCard.style.opacity = '1';
+            }, 200);
+
+            selectedAnswer = null;
+            isAnswered = false;
+            document.getElementById('nextBtn').disabled = true;
+            
+            updateStats();
+        }
+
+        function selectAnswer(answer, element) {
+            if (isAnswered) return;
+            
+            // Remove previous selections
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Mark current selection
+            element.classList.add('selected');
+            selectedAnswer = answer;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function checkAnswer() {
+            if (!selectedAnswer || isAnswered) return;
+            
+            isAnswered = true;
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                const optionLetter = String.fromCharCode(65 + index);
+                if (optionLetter === question.correct) {
+                    option.classList.add('correct');
+                } else if (optionLetter === selectedAnswer && selectedAnswer !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+
+            let feedback;
+            if (selectedAnswer === question.correct) {
+                correctAnswers++;
+                feedback = document.createElement('div');
+                feedback.className = 'feedback correct';
+                feedback.textContent = '🎉 Correct! Well done!';
+            } else {
+                incorrectAnswers++;
+                feedback = document.createElement('div');
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = `❌ Incorrect. The correct answer is ${question.correct}.`;
+            }
+
+            document.getElementById('questionCard').appendChild(feedback);
+            totalQuestions++;
+            updateStats();
+        }
+
+        function nextQuestion() {
+            if (!isAnswered) {
+                checkAnswer();
+                setTimeout(() => {
+                    nextQuestion();
+                }, 2000);
+                return;
+            }
+
+            // Select a new random question
+            currentQuestionIndex = Math.floor(Math.random() * questions.length);
+            loadQuestion();
+        }
+
+        function updateStats() {
+            document.getElementById('currentQ').textContent = totalQuestions + 1;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('incorrectCount').textContent = incorrectAnswers;
+            
+            const accuracy = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            
+            const progress = totalQuestions > 0 ? (totalQuestions / 30) * 100 : 0; // Assuming 30 questions max for visual
+            document.getElementById('progressFill').style.width = Math.min(progress, 100) + '%';
+        }
+
+        function startNewQuiz() {
+            correctAnswers = 0;
+            incorrectAnswers = 0;
+            totalQuestions = 0;
+            currentQuestionIndex = Math.floor(Math.random() * questions.length);
+            loadQuestion();
+        }
+
+        // Initialize the quiz
+        document.addEventListener('DOMContentLoaded', () => {
+            startNewQuiz();
+        });
+    </script>
+</body>
+</html>
